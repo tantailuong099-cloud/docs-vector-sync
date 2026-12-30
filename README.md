@@ -47,4 +47,4 @@ Automated Zendesk Help Center scraper and delta sync worker that normalizes supp
 
 Configured with `docs-vector-sync-store` (`vs_6b350833d7408191bb2d1a6a598599b7`) via File Search and the verbatim support prompt, tested with *"How do I add a YouTube video?"*:
 
-![Assistant answering "How do I add a YouTube video?" with cited URL](assets/assistant_demo.png)
+![Assistant answering "How do I add a YouTube video?" with cited URL](assets/assistant_demo.jpg)
