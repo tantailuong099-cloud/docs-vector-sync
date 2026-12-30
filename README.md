@@ -37,6 +37,8 @@ Automated Zendesk Help Center scraper and stateless delta-sync worker that norma
   3. **Delta-only upload:** Unchanged articles are `skipped`; new articles are `added`; modified articles upload the new version and wait for indexing `completed` before deleting the old file (`updated`).
 - **Job logs & artifacts:** Each run logs `added`, `updated`, `skipped`, `deleted`, `files_embedded`, and `chunks_embedded` in the Render Cron Job **Runs / Logs** dashboard, as well as [`sync_run.log`](sync_run.log) and [`last_run.json`](last_run.json) for local/volume runs.
 
+![Render daily cron job execution logs](assets/render_logs.png)
+
 ## Assistant Sanity Check (OpenAI Playground)
 
 Configured with `docs-vector-sync-store` (`vs_6b350833d7408191bb2d1a6a598599b7`) via File Search and the verbatim support prompt, tested with *"How do I add a YouTube video?"*:
