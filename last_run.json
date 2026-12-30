@@ -1,0 +1,13 @@
+{
+  "timestamp_utc": "2026-12-30T13:33:27.858032+00:00",
+  "duration_sec": 1082.047,
+  "provider": "openai",
+  "vector_store_id": "vs_6b350833d7408191bb2d1a6a598599b7",
+  "scraped": 50,
+  "added": 50,
+  "updated": 0,
+  "skipped": 0,
+  "deleted": 0,
+  "chunks_embedded": 161,
+  "status": "success"
+}
