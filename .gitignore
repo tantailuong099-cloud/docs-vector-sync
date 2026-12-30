@@ -3,3 +3,4 @@
 __pycache__/
 last_run.json
 scrape_run.log
+sync_run.log

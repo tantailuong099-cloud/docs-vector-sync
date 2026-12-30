@@ -15,7 +15,7 @@ def parse_seed_queries(value: str, default: str = DEFAULT_SEED_QUERIES) -> tuple
     return items if items else tuple(item.strip() for item in default.split(",") if item.strip())
 
 
-OPENAI_API_KEY = (os.getenv("OPENAI_API_KEY") or os.getenv("API_KEY") or "").strip()
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4.1-mini").strip() or "gpt-4.1-mini"
 VECTOR_STORE_ID = os.getenv("VECTOR_STORE_ID", "").strip()
 VECTOR_STORE_NAME = os.getenv("VECTOR_STORE_NAME", "docs-vector-sync-store").strip() or "docs-vector-sync-store"

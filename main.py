@@ -39,7 +39,7 @@ def main() -> int:
     logger.info("Sync started at %s", timestamp)
     try:
         if not OPENAI_API_KEY:
-            raise ValueError("Set OPENAI_API_KEY or API_KEY before starting the sync.")
+            raise ValueError("Set OPENAI_API_KEY before starting the sync.")
         articles = scrape_articles(MAX_ARTICLES, OUTPUT_DIR)
         run_record["scraped"] = len(articles)
         if len(articles) < 30:

@@ -1,0 +1,19 @@
+services:
+  - type: cron
+    name: docs-vector-sync-daily
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    schedule: "0 2 * * *"
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: VECTOR_STORE_ID
+        sync: false
+      - key: VECTOR_STORE_NAME
+        value: docs-vector-sync-store
+      - key: MAX_ARTICLES
+        value: "50"
+      - key: OUTPUT_DIR
+        value: data
+      - key: ZENDESK_BASE_URL
+        value: https://support.optisigns.com/api/v2/help_center/en-us

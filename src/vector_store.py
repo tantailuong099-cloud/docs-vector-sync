@@ -46,7 +46,7 @@ class OpenAIVectorStoreSyncer:
     ) -> None:
         if client is None:
             if not OPENAI_API_KEY:
-                raise ValueError("Set OPENAI_API_KEY or API_KEY before syncing.")
+                raise ValueError("Set OPENAI_API_KEY before syncing.")
             client = OpenAI(api_key=OPENAI_API_KEY)
         self.client = client
         self.vector_store_id = vector_store_id

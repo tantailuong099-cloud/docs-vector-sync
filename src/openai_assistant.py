@@ -114,7 +114,7 @@ def generate_answer(question: str, client: Optional[Any] = None) -> str:
     """Ask the Responses API to search the configured Vector Store."""
     if not OPENAI_API_KEY:
         raise OpenAIConfigurationError(
-            "Set OPENAI_API_KEY or API_KEY before using OpenAI."
+            "Set OPENAI_API_KEY before using OpenAI."
         )
     openai_client = client or _client_for_key(OPENAI_API_KEY)
     vector_store_id = _resolve_vector_store(openai_client)

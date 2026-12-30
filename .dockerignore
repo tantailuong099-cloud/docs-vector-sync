@@ -1,0 +1,11 @@
+.env
+.venv/
+.git/
+.pytest_cache/
+__pycache__/
+*/__pycache__/
+data/
+assets/
+sync_run.log
+scrape_run.log
+last_run.json
