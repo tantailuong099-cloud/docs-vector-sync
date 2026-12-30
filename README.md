@@ -1,6 +1,6 @@
 # Docs Vector Sync
 
-Automated Zendesk Help Center scraper and delta sync worker that normalizes support articles into clean Markdown, uploads them via the OpenAI Files & Vector Stores API, and runs daily on Render via Docker Cron Job.
+Automated Zendesk Help Center scraper and stateless delta-sync worker that normalizes support articles into clean Markdown, uploads them to an OpenAI Vector Store via API, and runs daily as a Dockerized Cron Job on Render.
 
 ## Setup
 
@@ -12,36 +12,30 @@ Automated Zendesk Help Center scraper and delta sync worker that normalizes supp
 
 ## Run Locally & Test
 
-- **One-shot sync (local):**
-  ```bash
-  python main.py
-  ```
-- **One-shot sync (Docker, runs once and exits `0`):**
+- **Local one-shot sync:** `python main.py`
+- **Docker one-shot run (exits `0`):**
   ```bash
   docker build -t docs-vector-sync .
   docker run --rm -e OPENAI_API_KEY=<your-openai-key> docs-vector-sync main.py
   ```
-  After the first run, set `VECTOR_STORE_ID=vs_6b350833d7408191bb2d1a6a598599b7` (or copy `vector_store_id` from `last_run.json`) in `.env` to reuse the same store.
-- **Unit tests:**
-  ```bash
-  python -m pytest -v
-  ```
+  Set `VECTOR_STORE_ID=vs_6b350833d7408191bb2d1a6a598599b7` in `.env` after the first run to reuse the same store.
+- **Unit tests:** `python -m pytest -v`
 
-## Chunking & Delta Sync Strategy
+## Chunking Strategy
 
-- **HTML normalization:** Strips `nav`, `header`, `footer`, `aside`, `script`, and `style` elements while preserving ATX headings, fenced code blocks, and relative links (`data/<slug>.md`).
-- **Chunking:** Uses OpenAI Vector Store `static` chunking (`800` max tokens, `200` overlap tokens). `Article URL:` markers are injected at the top, every ~1,200 characters (outside code blocks), and at the bottom so every chunk retains its citation URL.
-- **Delta detection:** Remote files are named `article_<id>__<sha256[:12]>__<slug>.md`, enabling stateless `added` / `updated` / `skipped` detection and logging `files_embedded` and `chunks_embedded` without local state.
+- **HTML-to-Markdown normalization:** Strips `nav`, `header`, `footer`, `aside`, `script`, and `style` elements while preserving ATX headings, fenced code blocks, and relative links in `data/<slug>.md`.
+- **Static token chunking (`800` max tokens, `200` overlap):** Configured on the OpenAI Vector Store (`chunking_strategy.type = "static"`). An 800-token window keeps multi-step instructions and code blocks intact inside a single chunk, while a 200-token (25%) overlap prevents losing context across section boundaries.
+- **Citation preservation across chunks:** Because `file_search` retrieves individual chunks rather than entire files, `Article URL:` markers are injected at the top, roughly every 1,200 characters (never inside fenced code blocks), and at the bottom of each article so every chunk carries its source URL.
+- **Chunk count logging:** `estimate_chunks()` encodes each uploaded article with `tiktoken` (`cl100k_base`) using the same `800` / `200` stride (`600` tokens) to log `files_embedded` and `chunks_embedded`.
 
-## Daily Job on Render (Docker Cron Job)
+## Daily Job: Purpose & Behavior
 
-1. Push this repository to GitHub (includes [`render.yaml`](render.yaml) and [`Dockerfile`](Dockerfile)).
-2. In the **Render Dashboard**, click **New + -> Blueprint** (or **New + -> Cron Job**) and connect this repository.
-3. Render automatically detects `runtime: docker` and schedule `0 2 * * *` (`02:00 UTC` daily) from `render.yaml`.
-4. Set secret environment variables in Render:
-   - `OPENAI_API_KEY`: your OpenAI API key
-   - `VECTOR_STORE_ID`: `vs_6b350833d7408191bb2d1a6a598599b7`
-5. Click **Trigger Run** to test immediately and inspect the **Logs** tab (`added`, `updated`, `skipped`, `files_embedded`, `chunks_embedded`). Local/container runs also write [`sync_run.log`](sync_run.log) and [`last_run.json`](last_run.json).
+- **Purpose:** Keep the AI assistant's knowledge base synchronized with the latest documentation automatically once per day (`0 2 * * *` via Render Docker Cron Job in [`render.yaml`](render.yaml)) without manual re-uploads or duplicate embedding costs.
+- **How it works:**
+  1. **Re-scrape & hash:** Fetches `>= 30` articles from the Help Center API, normalizes them to Markdown, and computes a `sha256[:12]` content hash per article.
+  2. **Stateless delta detection:** Remote files are named `article_<id>__<sha256[:12]>__<slug>.md`, allowing the worker to compare remote hashes against freshly scraped content without any local database.
+  3. **Delta-only upload:** Unchanged articles are `skipped`; new articles are `added`; modified articles upload the new version and wait for indexing `completed` before deleting the old file (`updated`).
+- **Job logs & artifacts:** Each run logs `added`, `updated`, `skipped`, `deleted`, `files_embedded`, and `chunks_embedded` in the Render Cron Job **Runs / Logs** dashboard, as well as [`sync_run.log`](sync_run.log) and [`last_run.json`](last_run.json) for local/volume runs.
 
 ## Assistant Sanity Check (OpenAI Playground)
 
